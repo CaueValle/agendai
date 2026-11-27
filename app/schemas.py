@@ -66,7 +66,9 @@ class UserResponse(UserBase, ResponseBase):
 
 class BusinessCreate(BaseCreate):
     name: str = Field(min_length=1, max_length=100)
-    slug: str | None = Field(default=None, min_length=1, max_length=100)
+    slug: str | None = Field(
+        default=None, pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$", max_length=100
+    )
     timezone: Timezone
 
 
