@@ -1,7 +1,15 @@
 from datetime import UTC, datetime, time
 from decimal import Decimal
 
-from sqlalchemy import DECIMAL, DateTime, ForeignKey, String, Time, UniqueConstraint
+from sqlalchemy import (
+    DECIMAL,
+    DateTime,
+    ForeignKey,
+    Index,
+    String,
+    Time,
+    UniqueConstraint,
+)
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
@@ -34,7 +42,7 @@ class Business(Base):
     name: Mapped[str] = mapped_column(String(100))
     slug: Mapped[str] = mapped_column(String(100), unique=True)
     timezone: Mapped[str] = mapped_column(String(50))
-    owner_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    owner_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utc_now
     )
@@ -51,7 +59,7 @@ class Membership(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     role: Mapped[str] = mapped_column(String(20))
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
-    business_id: Mapped[int] = mapped_column(ForeignKey("businesses.id"))
+    business_id: Mapped[int] = mapped_column(ForeignKey("businesses.id"), index=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utc_now
     )
@@ -65,7 +73,7 @@ class Service(Base):
     duration_minutes: Mapped[int]
     price_amount: Mapped[Decimal] = mapped_column(DECIMAL(10, 2))
     is_active: Mapped[bool] = mapped_column(default=True)
-    business_id: Mapped[int] = mapped_column(ForeignKey("businesses.id"))
+    business_id: Mapped[int] = mapped_column(ForeignKey("businesses.id"), index=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utc_now
     )
@@ -84,7 +92,7 @@ class Professional(Base):
     name: Mapped[str] = mapped_column(String(100))
     bio: Mapped[str | None] = mapped_column(String(500))
     is_active: Mapped[bool] = mapped_column(default=True)
-    business_id: Mapped[int] = mapped_column(ForeignKey("businesses.id"))
+    business_id: Mapped[int] = mapped_column(ForeignKey("businesses.id"), index=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utc_now
     )
@@ -108,7 +116,7 @@ class ProfessionalService(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     professional_id: Mapped[int] = mapped_column(ForeignKey("professionals.id"))
-    service_id: Mapped[int] = mapped_column(ForeignKey("services.id"))
+    service_id: Mapped[int] = mapped_column(ForeignKey("services.id"), index=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utc_now
     )
@@ -123,7 +131,9 @@ class WorkingHours(Base):
     __tablename__ = "working_hours"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    professional_id: Mapped[int] = mapped_column(ForeignKey("professionals.id"))
+    professional_id: Mapped[int] = mapped_column(
+        ForeignKey("professionals.id"), index=True
+    )
     weekday: Mapped[int]
     start_time: Mapped[time] = mapped_column(Time)
     end_time: Mapped[time] = mapped_column(Time)
@@ -138,7 +148,9 @@ class TimeOff(Base):
     __tablename__ = "time_off"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    professional_id: Mapped[int] = mapped_column(ForeignKey("professionals.id"))
+    professional_id: Mapped[int] = mapped_column(
+        ForeignKey("professionals.id"), index=True
+    )
     start_time: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     end_time: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     reason: Mapped[str] = mapped_column(String(255))
@@ -151,12 +163,16 @@ class TimeOff(Base):
 
 class Appointment(Base):
     __tablename__ = "appointments"
+    __table_args__ = (
+        Index("ix_appointments_professional_start", "professional_id", "start_time"),
+        Index("ix_appointments_business_start", "business_id", "start_time"),
+    )
 
     id: Mapped[int] = mapped_column(primary_key=True)
     business_id: Mapped[int] = mapped_column(ForeignKey("businesses.id"))
     professional_id: Mapped[int] = mapped_column(ForeignKey("professionals.id"))
-    service_id: Mapped[int] = mapped_column(ForeignKey("services.id"))
-    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    service_id: Mapped[int] = mapped_column(ForeignKey("services.id"), index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
     start_time: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     end_time: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     price_amount: Mapped[Decimal] = mapped_column(DECIMAL(10, 2))
