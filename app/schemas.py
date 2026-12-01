@@ -64,12 +64,25 @@ class UserResponse(UserBase, ResponseBase):
     created_at: datetime
 
 
+class Token(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+
+
 class BusinessCreate(BaseCreate):
     name: str = Field(min_length=1, max_length=100)
     slug: str | None = Field(
         default=None, pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$", max_length=100
     )
     timezone: Timezone
+
+
+class BusinessUpdate(BaseCreate):
+    name: str | None = Field(default=None, min_length=1, max_length=100)
+    slug: str | None = Field(
+        default=None, pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$", max_length=100
+    )
+    timezone: Timezone | None = None
 
 
 class BusinessResponse(BusinessCreate, ResponseBase):
