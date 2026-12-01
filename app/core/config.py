@@ -8,6 +8,7 @@ class Settings(BaseSettings):
     secret_key: str
     access_token_expire_minutes: int = 30
     environment: str = "development"
+    algorithm: str = "HS256"
 
 
 settings = Settings()
