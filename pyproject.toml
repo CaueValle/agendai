@@ -1,7 +1,7 @@
 [project]
 name = "agendai"
 version = "0.1.0"
-description = "Add your description here"
+description = "API de agendamento"
 readme = "README.md"
 authors = [
     { name = "caue", email = "caue.valle@hotmail.com" }
