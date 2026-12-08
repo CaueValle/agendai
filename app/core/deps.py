@@ -7,7 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_async_session
 from app.core.security import decode_access_token
-from app.models import User
+from app.models import Business, User
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
 
@@ -35,3 +35,23 @@ async def get_current_user(
 
 
 CurrentUser = Annotated[User, Depends(get_current_user)]
+
+
+async def get_owned_business(
+    business_id: int, current_user: CurrentUser, db: SessionDep
+) -> Business:
+    business = await db.get(Business, business_id)
+    if business is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Business not found"
+        )
+    if business.owner_id != current_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not the owner of this business",
+        )
+
+    return business
+
+
+OwnedBusiness = Annotated[Business, Depends(get_owned_business)]
