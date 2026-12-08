@@ -49,3 +49,35 @@ def auth_headers(client):
         return {"Authorization": f"Bearer {token}"}
 
     return make
+
+
+@pytest.fixture
+async def create_business(client):
+    async def make(headers: dict[str, str], name: str = "Test Business") -> dict:
+        response = await client.post(
+            "/business",
+            json={"name": name, "timezone": "America/Sao_Paulo"},
+            headers=headers,
+        )
+
+        assert response.status_code == 201, response.text
+        return response.json()
+
+    return make
+
+
+@pytest.fixture
+async def create_service(client):
+    async def make(
+        business_id: int, headers: dict[str, str], name: str = "Test Service"
+    ) -> dict:
+        response = await client.post(
+            f"/business/{business_id}/services",
+            json={"name": name, "duration_minutes": 30, "price_amount": "40.00"},
+            headers=headers,
+        )
+
+        assert response.status_code == 201, response.text
+        return response.json()
+
+    return make
