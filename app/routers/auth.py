@@ -18,7 +18,7 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 async def register(data: UserCreate, session: SessionDep):
     existing = await session.scalar(select(User).where(User.email == data.email))
     if existing:
-        raise HTTPException(status.HTTP_409_CONFLICT, deail="Email already registered")
+        raise HTTPException(status.HTTP_409_CONFLICT, detail="Email already registered")
 
     user = User(
         name=data.name, email=data.email, hashed_password=hash_password(data.password)
