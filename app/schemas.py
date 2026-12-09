@@ -9,6 +9,7 @@ from pydantic import (
     ConfigDict,
     EmailStr,
     Field,
+    field_validator,
     model_validator,
 )
 
@@ -141,6 +142,13 @@ class ProfessionalUpdate(BaseCreate):
     name: str | None = Field(default=None, min_length=1, max_length=100)
     bio: str | None = Field(default=None, max_length=500)
     is_active: bool | None = None
+
+    @field_validator("name", "is_active")
+    @classmethod
+    def not_null(cls, value):
+        if value is None:
+            raise ValueError("this field cannot be null")
+        return value
 
 
 class ProfessionalServiceCreate(BaseCreate):
