@@ -101,3 +101,25 @@ async def create_professional(client):
         return response.json()
 
     return make
+
+
+@pytest.fixture
+async def create_working_hour(client):
+    async def make(
+        business_id: int,
+        professional_id: int,
+        headers: dict[str, str],
+        weekday: int = 0,
+        start_time: str = "09:00",
+        end_time: str = "12:00",
+    ) -> dict:
+        response = await client.post(
+            f"/business/{business_id}/professionals/{professional_id}/working-hours",
+            json={"weekday": weekday, "start_time": start_time, "end_time": end_time},
+            headers=headers,
+        )
+
+        assert response.status_code == 201
+        return response.json()
+
+    return make
