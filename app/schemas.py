@@ -162,7 +162,6 @@ class ProfessionalServiceResponse(ProfessionalServiceCreate, ResponseBase):
 
 
 class WorkingHoursCreate(BaseCreate):
-    professional_id: int
     start_time: time
     end_time: time
     weekday: Weekday

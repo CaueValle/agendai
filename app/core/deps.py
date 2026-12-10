@@ -7,7 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_async_session
 from app.core.security import decode_access_token
-from app.models import Business, User
+from app.models import Business, Professional, User, WorkingHours
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
 
@@ -55,3 +55,31 @@ async def get_owned_business(
 
 
 OwnedBusiness = Annotated[Business, Depends(get_owned_business)]
+
+
+async def get_owned_professional(
+    professional_id: int, business: OwnedBusiness, db: SessionDep
+) -> Professional:
+    professional = await db.get(Professional, professional_id)
+
+    if professional is None or professional.business_id != business.id:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Professional not found")
+
+    return professional
+
+
+OwnedProfessional = Annotated[Professional, Depends(get_owned_professional)]
+
+
+async def get_owned_working_hours(
+    working_hour_id: int, professional: OwnedProfessional, db: SessionDep
+):
+    working_hour = await db.get(WorkingHours, working_hour_id)
+
+    if working_hour is None or working_hour.professional_id != professional.id:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Working Hours not found")
+
+    return working_hour
+
+
+OwnedWorkingHours = Annotated[WorkingHours, Depends(get_owned_working_hours)]
