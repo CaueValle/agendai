@@ -14,7 +14,7 @@ async def test_create_professional_not_owner(client, auth_headers, create_busine
     business = await create_business(owner)
 
     response = await client.post(
-        f"/business/{business['id']}/professionals",
+        f"/businesses/{business['id']}/professionals",
         json={"name": "Test"},
         headers=not_owner,
     )
@@ -30,7 +30,7 @@ async def test_get_professional(
     professional = await create_professional(business["id"], headers)
 
     response = await client.get(
-        f"/business/{business['id']}/professionals/{professional['id']}"
+        f"/businesses/{business['id']}/professionals/{professional['id']}"
     )
 
     assert response.status_code == 200
@@ -40,7 +40,7 @@ async def test_get_unexistent_professional(client, auth_headers, create_business
     headers = await auth_headers()
     business = await create_business(headers)
 
-    response = await client.get(f"/business/{business['id']}/professionals/9999")
+    response = await client.get(f"/businesses/{business['id']}/professionals/9999")
 
     assert response.status_code == 404
 
@@ -54,7 +54,7 @@ async def test_get_professional_from_another_business(
     professional = await create_professional(business1["id"], headers)
 
     response = await client.get(
-        f"/business/{business2['id']}/professionals/{professional['id']}"
+        f"/businesses/{business2['id']}/professionals/{professional['id']}"
     )
 
     assert response.status_code == 404
@@ -69,7 +69,7 @@ async def test_get_professional_only_one_business(
     await create_professional(business1["id"], headers)
     await create_professional(business2["id"], headers, name="Test")
 
-    response = await client.get(f"/business/{business1['id']}/professionals")
+    response = await client.get(f"/businesses/{business1['id']}/professionals")
 
     assert response.status_code == 200
     assert len(response.json()) == 1, response.text
@@ -85,7 +85,7 @@ async def test_update_professional_bio_null(
     )
 
     response = await client.patch(
-        f"/business/{business['id']}/professionals/{professional['id']}",
+        f"/businesses/{business['id']}/professionals/{professional['id']}",
         json={"bio": None},
         headers=headers,
     )
@@ -102,7 +102,7 @@ async def test_update_professional_name_null(
     professional = await create_professional(business["id"], headers)
 
     response = await client.patch(
-        f"/business/{business['id']}/professionals/{professional['id']}",
+        f"/businesses/{business['id']}/professionals/{professional['id']}",
         json={"name": None},
         headers=headers,
     )
@@ -119,7 +119,7 @@ async def test_update_professional_not_owner(
     professional = await create_professional(business["id"], owner)
 
     response = await client.patch(
-        f"/business/{business['id']}/professionals/{professional['id']}",
+        f"/businesses/{business['id']}/professionals/{professional['id']}",
         json={"name": "New Name"},
         headers=not_owner,
     )
@@ -135,14 +135,14 @@ async def test_delete_professional_and_get(
     professional = await create_professional(business["id"], headers)
 
     response_delete = await client.delete(
-        f"/business/{business['id']}/professionals/{professional['id']}",
+        f"/businesses/{business['id']}/professionals/{professional['id']}",
         headers=headers,
     )
 
     assert response_delete.status_code == 204
 
     response_get = await client.get(
-        f"/business/{business['id']}/professionals/{professional['id']}"
+        f"/businesses/{business['id']}/professionals/{professional['id']}"
     )
 
     assert response_get.status_code == 404
@@ -157,7 +157,7 @@ async def test_delete_professional_not_owner(
     professional = await create_professional(business["id"], owner)
 
     response = await client.delete(
-        f"/business/{business['id']}/professionals/{professional['id']}",
+        f"/businesses/{business['id']}/professionals/{professional['id']}",
         headers=not_owner,
     )
 

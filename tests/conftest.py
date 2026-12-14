@@ -55,7 +55,7 @@ def auth_headers(client):
 async def create_business(client):
     async def make(headers: dict[str, str], name: str = "Test Business") -> dict:
         response = await client.post(
-            "/business",
+            "/businesses",
             json={"name": name, "timezone": "America/Sao_Paulo"},
             headers=headers,
         )
@@ -72,7 +72,7 @@ async def create_service(client):
         business_id: int, headers: dict[str, str], name: str = "Test Service"
     ) -> dict:
         response = await client.post(
-            f"/business/{business_id}/services",
+            f"/businesses/{business_id}/services",
             json={"name": name, "duration_minutes": 30, "price_amount": "40.00"},
             headers=headers,
         )
@@ -92,7 +92,7 @@ async def create_professional(client):
         bio: str | None = "Test Bio",
     ) -> dict:
         response = await client.post(
-            f"/business/{business_id}/professionals",
+            f"/businesses/{business_id}/professionals",
             json={"name": name, "bio": bio},
             headers=headers,
         )
@@ -114,7 +114,7 @@ async def create_working_hour(client):
         end_time: str = "12:00",
     ) -> dict:
         response = await client.post(
-            f"/business/{business_id}/professionals/{professional_id}/working-hours",
+            f"/businesses/{business_id}/professionals/{professional_id}/working-hours",
             json={"weekday": weekday, "start_time": start_time, "end_time": end_time},
             headers=headers,
         )

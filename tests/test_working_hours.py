@@ -5,7 +5,7 @@ async def test_create_working_hour(
     business = await create_business(headers)
     professional = await create_professional(business["id"], headers)
     response = await client.post(
-        f"/business/{business['id']}/professionals/{professional['id']}/working-hours",
+        f"/businesses/{business['id']}/professionals/{professional['id']}/working-hours",
         json={"weekday": 0, "start_time": "09:00", "end_time": "12:00"},
         headers=headers,
     )
@@ -22,7 +22,7 @@ async def test_create_working_hour_not_owner(
     business = await create_business(owner)
     professional = await create_professional(business["id"], owner)
     response = await client.post(
-        f"/business/{business['id']}/professionals/{professional['id']}/working-hours",
+        f"/businesses/{business['id']}/professionals/{professional['id']}/working-hours",
         json={"weekday": 0, "start_time": "09:00", "end_time": "12:00"},
         headers=not_owner,
     )
@@ -39,7 +39,7 @@ async def test_create_working_hour_another_professional(
     await create_professional(business1["id"], headers)
     professional = await create_professional(business2["id"], headers)
     response = await client.post(
-        f"/business/{business1['id']}/professionals/{professional['id']}/working-hours",
+        f"/businesses/{business1['id']}/professionals/{professional['id']}/working-hours",
         json={"weekday": 0, "start_time": "09:00", "end_time": "12:00"},
         headers=headers,
     )
@@ -54,7 +54,7 @@ async def test_create_working_hour_start_after_end(
     business = await create_business(headers)
     professional = await create_professional(business["id"], headers)
     response = await client.post(
-        f"/business/{business['id']}/professionals/{professional['id']}/working-hours",
+        f"/businesses/{business['id']}/professionals/{professional['id']}/working-hours",
         json={"weekday": 0, "start_time": "12:00", "end_time": "09:00"},
         headers=headers,
     )
@@ -76,7 +76,7 @@ async def test_create_working_hour_overlap(
         end_time="13:00",
     )
     response = await client.post(
-        f"/business/{business['id']}/professionals/{professional['id']}/working-hours",
+        f"/businesses/{business['id']}/professionals/{professional['id']}/working-hours",
         json={"weekday": 0, "start_time": "09:00", "end_time": "12:00"},
         headers=headers,
     )
@@ -98,7 +98,7 @@ async def test_create_working_hour_tight(
         end_time="12:00",
     )
     response = await client.post(
-        f"/business/{business['id']}/professionals/{professional['id']}/working-hours",
+        f"/businesses/{business['id']}/professionals/{professional['id']}/working-hours",
         json={"weekday": 0, "start_time": "12:00", "end_time": "18:00"},
         headers=headers,
     )
@@ -117,7 +117,7 @@ async def test_get_working_hour(
     )
 
     response = await client.get(
-        f"/business/{business['id']}/professionals/{professional['id']}/working-hours/{working_hour['id']}"
+        f"/businesses/{business['id']}/professionals/{professional['id']}/working-hours/{working_hour['id']}"
     )
 
     assert response.status_code == 200
@@ -131,7 +131,7 @@ async def test_get_unexistent_working_hour(
     professional = await create_professional(business["id"], headers)
 
     response = await client.get(
-        f"/business/{business['id']}/professionals/{professional['id']}/working-hours/9999"
+        f"/businesses/{business['id']}/professionals/{professional['id']}/working-hours/9999"
     )
 
     assert response.status_code == 404
@@ -151,7 +151,7 @@ async def test_get_working_hour_from_another_professional(
     )
 
     response = await client.get(
-        f"/business/{business['id']}/professionals/{professional1['id']}/working-hours/{working_hour['id']}"
+        f"/businesses/{business['id']}/professionals/{professional1['id']}/working-hours/{working_hour['id']}"
     )
 
     assert response.status_code == 404
@@ -173,7 +173,7 @@ async def test_list_working_hour(
     )
 
     response = await client.get(
-        f"/business/{business['id']}/professionals/{professional['id']}/working-hours"
+        f"/businesses/{business['id']}/professionals/{professional['id']}/working-hours"
     )
 
     assert response.status_code == 200
@@ -198,7 +198,7 @@ async def test_list_working_hour_one_weekday(
     )
 
     response = await client.get(
-        f"/business/{business['id']}/professionals/{professional['id']}/working-hours",
+        f"/businesses/{business['id']}/professionals/{professional['id']}/working-hours",
         params={"weekday": 0},
     )
 
@@ -217,7 +217,7 @@ async def test_update_working_hour(
     )
 
     response = await client.patch(
-        f"/business/{business['id']}/professionals/{professional['id']}/working-hours/{working_hour['id']}",
+        f"/businesses/{business['id']}/professionals/{professional['id']}/working-hours/{working_hour['id']}",
         json={"start_time": "11:00"},
         headers=headers,
     )
@@ -237,7 +237,7 @@ async def test_update_working_hour_without_change(
     )
 
     response = await client.patch(
-        f"/business/{business['id']}/professionals/{professional['id']}/working-hours/{working_hour['id']}",
+        f"/businesses/{business['id']}/professionals/{professional['id']}/working-hours/{working_hour['id']}",
         json={},
         headers=headers,
     )
@@ -257,7 +257,7 @@ async def test_update_working_hour_changing_weekday_and_overlaping(
     await create_working_hour(business["id"], professional["id"], headers, weekday=1)
 
     response = await client.patch(
-        f"/business/{business['id']}/professionals/{professional['id']}/working-hours/{working_hour1['id']}",
+        f"/businesses/{business['id']}/professionals/{professional['id']}/working-hours/{working_hour1['id']}",
         json={"start_time": "10:00", "end_time": "15:00", "weekday": 1},
         headers=headers,
     )
@@ -276,7 +276,7 @@ async def test_update_working_hour_changing_end_before_start(
     )
 
     response = await client.patch(
-        f"/business/{business['id']}/professionals/{professional['id']}/working-hours/{working_hour['id']}",
+        f"/businesses/{business['id']}/professionals/{professional['id']}/working-hours/{working_hour['id']}",
         json={"end_time": "07:00"},
         headers=headers,
     )
@@ -294,7 +294,7 @@ async def test_update_working_hour_not_owner(
     working_hour = await create_working_hour(business["id"], professional["id"], owner)
 
     response = await client.patch(
-        f"/business/{business['id']}/professionals/{professional['id']}/working-hours/{working_hour['id']}",
+        f"/businesses/{business['id']}/professionals/{professional['id']}/working-hours/{working_hour['id']}",
         json={"end_time": "18:00"},
         headers=not_owner,
     )
@@ -310,7 +310,7 @@ async def test_update_unexistent_working_hours(
     professional = await create_professional(business["id"], headers)
 
     response = await client.patch(
-        f"/business/{business['id']}/professionals/{professional['id']}/working-hours/9999",
+        f"/businesses/{business['id']}/professionals/{professional['id']}/working-hours/9999",
         headers=headers,
     )
 
@@ -328,14 +328,14 @@ async def test_delete_working_hour_and_get(
     )
 
     response_delete = await client.delete(
-        f"/business/{business['id']}/professionals/{professional['id']}/working-hours/{working_hour['id']}",
+        f"/businesses/{business['id']}/professionals/{professional['id']}/working-hours/{working_hour['id']}",
         headers=headers,
     )
 
     assert response_delete.status_code == 204
 
     response_get = await client.get(
-        f"/business/{business['id']}/professionals/{professional['id']}/working-hours/{working_hour['id']}",
+        f"/businesses/{business['id']}/professionals/{professional['id']}/working-hours/{working_hour['id']}",
         headers=headers,
     )
 
@@ -352,7 +352,7 @@ async def test_delete_working_hour_not_owner(
     working_hour = await create_working_hour(business["id"], professional["id"], owner)
 
     response = await client.delete(
-        f"/business/{business['id']}/professionals/{professional['id']}/working-hours/{working_hour['id']}",
+        f"/businesses/{business['id']}/professionals/{professional['id']}/working-hours/{working_hour['id']}",
         headers=not_owner,
     )
 
@@ -367,7 +367,7 @@ async def test_delete_unexistent_working_hour(
     professional = await create_professional(business["id"], headers)
 
     response = await client.patch(
-        f"/business/{business['id']}/professionals/{professional['id']}/working-hours/9999",
+        f"/businesses/{business['id']}/professionals/{professional['id']}/working-hours/9999",
         headers=headers,
     )
 
