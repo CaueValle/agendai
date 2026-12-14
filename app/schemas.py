@@ -9,6 +9,7 @@ from pydantic import (
     ConfigDict,
     EmailStr,
     Field,
+    field_validator,
     model_validator,
 )
 
@@ -37,7 +38,8 @@ class AppointmentStatus(enum.StrEnum):
     SCHEDULED = "scheduled"
     CONFIRMED = "confirmed"
     CANCELED = "canceled"
-    DONE = "done"
+    COMPLETED = "completed"
+    NO_SHOW = "no_show"
 
 
 class Weekday(enum.IntEnum):
@@ -115,6 +117,15 @@ class ServiceResponse(ServiceCreate, ResponseBase):
     created_at: datetime
 
 
+class ServiceUpdate(BaseCreate):
+    name: str | None = Field(default=None, min_length=1, max_length=100)
+    duration_minutes: int | None = Field(default=None, gt=0, le=480)
+    price_amount: Decimal | None = Field(
+        default=None, gt=0, max_digits=10, decimal_places=2
+    )
+    is_active: bool | None = None
+
+
 class ProfessionalCreate(BaseCreate):
     name: str = Field(min_length=1, max_length=100)
     bio: str | None = Field(default=None, max_length=500)
@@ -125,6 +136,19 @@ class ProfessionalResponse(ProfessionalCreate, ResponseBase):
     id: int
     business_id: int
     created_at: datetime
+
+
+class ProfessionalUpdate(BaseCreate):
+    name: str | None = Field(default=None, min_length=1, max_length=100)
+    bio: str | None = Field(default=None, max_length=500)
+    is_active: bool | None = None
+
+    @field_validator("name", "is_active")
+    @classmethod
+    def not_null(cls, value):
+        if value is None:
+            raise ValueError("this field cannot be null")
+        return value
 
 
 class ProfessionalServiceCreate(BaseCreate):
@@ -138,7 +162,6 @@ class ProfessionalServiceResponse(ProfessionalServiceCreate, ResponseBase):
 
 
 class WorkingHoursCreate(BaseCreate):
-    professional_id: int
     start_time: time
     end_time: time
     weekday: Weekday
@@ -153,6 +176,19 @@ class WorkingHoursCreate(BaseCreate):
 class WorkingHoursResponse(WorkingHoursCreate, ResponseBase):
     id: int
     created_at: datetime
+
+
+class WorkingHoursUpdate(BaseCreate):
+    start_time: time | None = None
+    end_time: time | None = None
+    weekday: Weekday | None = None
+
+    @model_validator(mode="after")
+    def check_times(self) -> Self:
+        if self.start_time is not None and self.end_time is not None:
+            if self.end_time <= self.start_time:
+                raise ValueError("start_time must be before end_time")
+        return self
 
 
 class TimeOffCreate(BaseCreate):
@@ -173,6 +209,19 @@ class TimeOffResponse(TimeOffCreate, ResponseBase):
     created_at: datetime
 
 
+class TimeOffUpdate(BaseCreate):
+    start_time: AwareDatetime | None = None
+    end_time: AwareDatetime | None = None
+    reason: str | None = Field(default=None, min_length=1, max_length=255)
+
+    @model_validator(mode="after")
+    def check_times(self) -> Self:
+        if self.start_time is not None and self.end_time is not None:
+            if self.end_time <= self.start_time:
+                raise ValueError("start_time must be before end_time")
+        return self
+
+
 class AppointmentCreate(BaseCreate):
     professional_id: int
     service_id: int
@@ -187,3 +236,8 @@ class AppointmentResponse(AppointmentCreate, ResponseBase):
     end_time: datetime
     price_amount: Decimal
     status: AppointmentStatus
+
+
+class AppointmentUpdate(BaseCreate):
+    start_time: AwareDatetime | None = None
+    status: AppointmentStatus | None = None
