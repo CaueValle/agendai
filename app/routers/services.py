@@ -7,7 +7,7 @@ from app.core.deps import OwnedBusiness, SessionDep
 from app.models import Business, Service
 from app.schemas import ServiceCreate, ServiceResponse, ServiceUpdate
 
-router = APIRouter(prefix="/business/{business_id}/services", tags=["services"])
+router = APIRouter(prefix="/businesses/{business_id}/services", tags=["services"])
 
 
 @router.post("", response_model=ServiceResponse, status_code=status.HTTP_201_CREATED)

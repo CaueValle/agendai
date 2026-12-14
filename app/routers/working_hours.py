@@ -17,7 +17,7 @@ from app.schemas import (
 )
 
 router = APIRouter(
-    prefix="/business/{business_id}/professionals/{professional_id}/working-hours",
+    prefix="/businesses/{business_id}/professionals/{professional_id}/working-hours",
     tags=["working hours"],
 )
 

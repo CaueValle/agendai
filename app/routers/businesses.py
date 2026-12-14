@@ -8,7 +8,7 @@ from app.core.utilits import generate_unique_slug
 from app.models import Business, Membership
 from app.schemas import BusinessCreate, BusinessResponse, BusinessUpdate, Role
 
-router = APIRouter(prefix="/business", tags=["business"])
+router = APIRouter(prefix="/businesses", tags=["businesses"])
 
 
 @router.post("", response_model=BusinessResponse, status_code=status.HTTP_201_CREATED)
