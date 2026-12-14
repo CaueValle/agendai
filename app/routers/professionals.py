@@ -8,7 +8,7 @@ from app.models import Business, Professional
 from app.schemas import ProfessionalCreate, ProfessionalResponse, ProfessionalUpdate
 
 router = APIRouter(
-    prefix="/business/{business_id}/professionals", tags=["professionals"]
+    prefix="/businesses/{business_id}/professionals", tags=["professionals"]
 )
 
 
