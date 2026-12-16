@@ -144,3 +144,20 @@ def create_time_off(client):
         return response.json()
 
     return make
+
+
+@pytest.fixture
+def create_professional_service(client):
+    async def make(
+        business_id: int, professional_id: int, service_id: int, headers: dict[str, str]
+    ) -> dict:
+        response = await client.post(
+            f"/businesses/{business_id}/professionals/{professional_id}/services",
+            json={"service_id": service_id},
+            headers=headers,
+        )
+
+        assert response.status_code == 201
+        return response.json()
+
+    return make
