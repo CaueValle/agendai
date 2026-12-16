@@ -152,7 +152,6 @@ class ProfessionalUpdate(BaseCreate):
 
 
 class ProfessionalServiceCreate(BaseCreate):
-    professional_id: int
     service_id: int
 
 

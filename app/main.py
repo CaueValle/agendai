@@ -2,6 +2,7 @@ from fastapi import FastAPI
 
 from app.routers.auth import router as auth_router
 from app.routers.businesses import router as business_router
+from app.routers.professional_services import router as professional_service_router
 from app.routers.professionals import router as professional_router
 from app.routers.services import router as service_router
 from app.routers.time_off import router as time_off_router
@@ -11,10 +12,11 @@ app = FastAPI()
 
 app.include_router(auth_router)
 app.include_router(business_router)
-app.include_router(service_router)
+app.include_router(professional_service_router)
 app.include_router(professional_router)
-app.include_router(working_hours_router)
+app.include_router(service_router)
 app.include_router(time_off_router)
+app.include_router(working_hours_router)
 
 
 @app.get("/health")
