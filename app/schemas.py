@@ -192,7 +192,6 @@ class WorkingHoursUpdate(BaseCreate):
 
 
 class TimeOffCreate(BaseCreate):
-    professional_id: int
     start_time: AwareDatetime
     end_time: AwareDatetime
     reason: str = Field(min_length=1, max_length=255)
