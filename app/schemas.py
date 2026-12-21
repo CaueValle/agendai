@@ -37,7 +37,7 @@ class Role(enum.StrEnum):
 class AppointmentStatus(enum.StrEnum):
     SCHEDULED = "scheduled"
     CONFIRMED = "confirmed"
-    CANCELED = "canceled"
+    CANCELED = "cancelled"
     COMPLETED = "completed"
     NO_SHOW = "no_show"
 
@@ -239,3 +239,9 @@ class AppointmentResponse(AppointmentCreate, ResponseBase):
 class AppointmentUpdate(BaseCreate):
     start_time: AwareDatetime | None = None
     status: AppointmentStatus | None = None
+
+
+class ProfessionalAvailabilityResponse(ResponseBase):
+    professional_id: int
+    professional_name: str
+    slots: list[datetime]
