@@ -1,6 +1,11 @@
 from datetime import date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
+from sqlalchemy import select
+
+from app.models import Appointment, TimeOff, WorkingHours, utc_now
+from app.schemas import AppointmentStatus
+
 Interval = tuple[datetime, datetime]
 
 SLOT_STEP = timedelta(minutes=15)
@@ -70,3 +75,48 @@ def available_slots(
     free = subtract_all(free, busy)
     slots = generate_slots(free, timedelta(minutes=duration_minutes))
     return [slot for slot in slots if slot > now]
+
+
+async def get_professional_slots(
+    db, business, professional, service, day: date
+) -> list[datetime]:
+    day_start = datetime.combine(day, time(0, 0), tzinfo=ZoneInfo(business.timezone))
+    day_end = day_start + timedelta(days=1)
+
+    working_hours = await db.scalars(
+        select(WorkingHours)
+        .where(
+            WorkingHours.professional_id == professional.id,
+            WorkingHours.weekday == day.weekday(),
+        )
+        .order_by(WorkingHours.start_time)
+    )
+    shifts = [(wh.start_time, wh.end_time) for wh in working_hours]
+
+    appointments = await db.scalars(
+        select(Appointment).where(
+            Appointment.professional_id == professional.id,
+            Appointment.start_time < day_end,
+            Appointment.end_time > day_start,
+            Appointment.status != AppointmentStatus.CANCELLED,
+        )
+    )
+    time_offs = await db.scalars(
+        select(TimeOff).where(
+            TimeOff.professional_id == professional.id,
+            TimeOff.start_time < day_end,
+            TimeOff.end_time > day_start,
+        )
+    )
+
+    busy = [(a.start_time, a.end_time) for a in appointments]
+    busy += [(t.start_time, t.end_time) for t in time_offs]
+
+    return available_slots(
+        day=day,
+        working_hours=shifts,
+        busy=busy,
+        duration_minutes=service.duration_minutes,
+        timezone=business.timezone,
+        now=utc_now(),
+    )
