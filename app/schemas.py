@@ -37,7 +37,7 @@ class Role(enum.StrEnum):
 class AppointmentStatus(enum.StrEnum):
     SCHEDULED = "scheduled"
     CONFIRMED = "confirmed"
-    CANCELED = "cancelled"
+    CANCELLED = "cancelled"
     COMPLETED = "completed"
     NO_SHOW = "no_show"
 
