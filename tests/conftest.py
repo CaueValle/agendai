@@ -161,3 +161,31 @@ def create_professional_service(client):
         return response.json()
 
     return make
+
+
+@pytest.fixture
+async def structure(
+    auth_headers,
+    create_business,
+    create_professional,
+    create_service,
+    create_working_hour,
+    create_professional_service,
+):
+    owner = await auth_headers()
+    user = await auth_headers("user@example.com")
+    business = await create_business(owner)
+    professional = await create_professional(business["id"], owner)
+    service = await create_service(business["id"], owner)
+    await create_working_hour(business["id"], professional["id"], owner)
+    await create_professional_service(
+        business["id"], professional["id"], service["id"], owner
+    )
+
+    return {
+        "owner": owner,
+        "user": user,
+        "business": business,
+        "professional": professional,
+        "service": service,
+    }
