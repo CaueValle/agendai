@@ -26,38 +26,47 @@ Feita com **FastAPI**, **PostgreSQL** e **SQLAlchemy 2.0 assíncrono**, com 119 
 - **PyJWT** e **pwdlib (Argon2)** para autenticação
 - **pytest**, **pytest-asyncio** e **httpx** para os testes
 - **uv** para dependências, e **Ruff** para lint e formatação (com pre-commit)
+- **Docker** e **Docker Compose** para rodar a API e o banco
 
 ## Como rodar
 
-Pré-requisitos: Python 3.14, [uv](https://docs.astral.sh/uv/) e PostgreSQL.
+### Com Docker (recomendado)
+
+Pré-requisito: Docker com o Docker Compose.
 
 ```bash
 # 1. Configure as variáveis de ambiente
 cp .env.example .env
-# edite o .env com os dados do seu Postgres e uma SECRET_KEY
+# edite o .env e defina uma SECRET_KEY
 
-# 2. Instale as dependências
-uv sync
+# 2. Suba o banco e a API (as migrações rodam sozinhas)
+docker compose up --build
 
-# 3. Crie as tabelas
-uv run alembic upgrade head
-
-# 4. (Opcional) Popule o banco com dados de exemplo
-uv run python -m app.seed
-
-# 5. Suba a API
-uv run fastapi dev app/main.py
+# 3. (Opcional) Popule o banco com dados de exemplo
+docker compose exec api python -m app.seed
 ```
 
 A documentação interativa fica em **http://localhost:8000/docs**.
 
 O seed cria a "Barbearia Slim", com três profissionais, três serviços e expediente de segunda a sábado. Login do dono: `dono@agendai.com` / `senha12345`.
 
+### Sem Docker
+
+Pré-requisitos: Python 3.14, [uv](https://docs.astral.sh/uv/) e PostgreSQL.
+
+```bash
+cp .env.example .env          # preencha com os dados do seu Postgres e uma SECRET_KEY
+uv sync
+uv run alembic upgrade head
+uv run python -m app.seed     # opcional
+uv run fastapi dev app/main.py
+```
+
 ### Variáveis de ambiente
 
 | Variável | Para que serve |
 |---|---|
-| `DATABASE_URL` | Conexão com o banco principal |
+| `DATABASE_URL` | Conexão com o banco principal (no Docker, o compose já define) |
 | `TEST_DATABASE_URL` | Conexão com o banco usado nos testes |
 | `SECRET_KEY` | Chave para assinar os tokens JWT |
 | `ACCESS_TOKEN_EXPIRE_MINUTES` | Validade do token, em minutos (padrão: 30) |
@@ -102,7 +111,6 @@ As rotas de cadastro (negócios, serviços, profissionais, expediente, folgas e 
 ## Próximos passos
 
 - [ ] Bloquear agendamentos sobrepostos também no banco (*exclusion constraint* do PostgreSQL), para o caso de duas pessoas agendarem o mesmo horário ao mesmo tempo
-- [ ] Docker e docker-compose
 - [ ] CI com GitHub Actions (Ruff + pytest)
 - [ ] Papéis (dono e funcionário) e conta para o profissional
 - [ ] Refresh token
