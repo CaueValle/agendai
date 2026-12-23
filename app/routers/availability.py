@@ -1,22 +1,17 @@
-from datetime import date, datetime, time, timedelta
-from zoneinfo import ZoneInfo
+from datetime import date
 
 from fastapi import APIRouter, HTTPException, status
 from sqlalchemy import select
 
 from app.core.deps import SessionDep
 from app.models import (
-    Appointment,
     Business,
     Professional,
     ProfessionalService,
     Service,
-    TimeOff,
-    WorkingHours,
-    utc_now,
 )
 from app.schemas import ProfessionalAvailabilityResponse
-from app.services.availability import available_slots
+from app.services.availability import get_professional_slots
 
 router = APIRouter(
     prefix="/businesses/{business_id}/availability", tags=["availability"]
@@ -68,50 +63,8 @@ async def get_availability(
         )
 
     results = []
-    day_start = datetime.combine(day, time(0, 0), tzinfo=ZoneInfo(business.timezone))
-    day_end = day_start + timedelta(days=1)
-
     for professional in professionals:
-        working_hours = await db.scalars(
-            select(WorkingHours)
-            .where(
-                WorkingHours.professional_id == professional.id,
-                WorkingHours.weekday == day.weekday(),
-            )
-            .order_by(WorkingHours.start_time)
-        )
-
-        shifts = [(wh.start_time, wh.end_time) for wh in working_hours]
-
-        appointments = await db.scalars(
-            select(Appointment).where(
-                Appointment.professional_id == professional.id,
-                Appointment.start_time < day_end,
-                Appointment.end_time > day_start,
-                Appointment.status != "cancelled",
-            )
-        )
-
-        time_offs = await db.scalars(
-            select(TimeOff).where(
-                TimeOff.professional_id == professional.id,
-                TimeOff.start_time < day_end,
-                TimeOff.end_time > day_start,
-            )
-        )
-
-        busy = [(a.start_time, a.end_time) for a in appointments]
-        busy += [(t.start_time, t.end_time) for t in time_offs]
-
-        slots = available_slots(
-            day=day,
-            working_hours=shifts,
-            busy=busy,
-            duration_minutes=service.duration_minutes,
-            timezone=business.timezone,
-            now=utc_now(),
-        )
-
+        slots = await get_professional_slots(db, business, professional, service, day)
         results.append(
             ProfessionalAvailabilityResponse(
                 professional_id=professional.id,
@@ -119,5 +72,4 @@ async def get_availability(
                 slots=slots,
             )
         )
-
     return results
